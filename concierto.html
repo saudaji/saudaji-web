@@ -9,7 +9,7 @@
 <meta property="og:site_name" content="SAUDAJI">
 <meta property="og:title" content="SAUDAJI — Fechas">
 <meta property="og:description" content="Próximas fechas de Saudaji. Deja tu correo y entérate primero.">
-<meta property="og:image" content="https://saudaji.com/assets/og.png">
+<meta property="og:image" content="https://saudaji.com/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://saudaji.com/concierto">
@@ -17,6 +17,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#07090d">
 <style>
   /* Página aparte para las fechas en vivo (no es parte de index.html). Tiene dos modos,
      según el bloque "evento" de content.json:
@@ -24,13 +25,16 @@
      · CON SHOW (evento.fecha lleno): cartel, datos y pre-registro; con registro_cerrado
        en true se cambia el formulario por el aviso de cierre + la barra de correo.
      Junta correos en un Google Form (hoja de saudaji@saudaji.com). Mismo look que el sitio:
-     blanco + canvas de fotos que parpadean. */
+     foto de noche a pantalla completa y el texto en un panel. */
   :root {
-    --verde: #3c795c;
-    --tinta: #1a1a1a;
-    --tinta-suave: rgba(26, 26, 26, 0.62);  /* 0.62 = contraste 4.9:1 sobre blanco */
-    --linea: rgba(26, 26, 26, 0.18);
-    --bg: #ffffff;
+    color-scheme: dark;
+    --naranja: #ff6700;      /* logo de Saudaji: único acento */
+    --tinta: #f4efe6;
+    --tinta-suave: rgba(244, 239, 230, 0.8);
+    --linea: rgba(244, 239, 230, 0.24);
+    --bg: #07090d;
+    --panel: rgba(7, 9, 13, 0.74);
+    --campo: rgba(7, 9, 13, 0.55);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -41,33 +45,35 @@
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
+    display: grid;             /* el panel queda centrado a lo alto cuando cabe */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
   }
-  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--naranja); color: #111; }
 
-  /* canvas de fotos detrás */
-  #fondo-capa { position: fixed; inset: 0; z-index: 0; background: var(--bg); pointer-events: none; overflow: hidden; }
-  #collage { position: absolute; inset: 0; }
-  #collage .foto {
-    position: absolute;
-    object-fit: cover;
-    box-shadow: 0 2px 9px rgba(0, 0, 0, 0.12);
-    opacity: 0;
-    will-change: opacity;
-    transition: opacity 3s ease;
-  }
-  #collage .foto.vis { opacity: 1; transition: opacity 1s ease; }
+  /* foto fija detrás, la misma serie que la home (assets/fondo) */
+  .fondo { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; }
+  .fondo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+  a { color: inherit; text-decoration: none; }
 
   /* logo arriba-izquierda, vuelve al sitio */
   .home { position: fixed; top: 1.6rem; left: 2rem; z-index: 3; }
-  .home img { width: 150px; height: auto; display: block; filter: drop-shadow(0 0 12px #fff) drop-shadow(0 0 24px #fff); }
+  .home img { width: 150px; height: auto; display: block; }
 
   main {
     position: relative;
-    z-index: 2;
+    width: calc(100% - 32px);
     max-width: 440px;
-    margin: 0 auto;
-    padding: 8rem 1.5rem 4rem;
+    margin: 7rem auto 3rem;
+    padding: 2.8rem 1.8rem;
     text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--linea);
+    border-radius: 4px;
+  }
+  /* en pantalla ancha el panel se hace a la derecha y deja ver la cara */
+  @media (min-width: 1100px) {
+    main { margin: 3rem max(3rem, 7vw) 3rem auto; }
   }
   .cartel {
     width: 100%;
@@ -85,7 +91,6 @@
     text-transform: uppercase;
     color: var(--tinta-suave);
     margin-bottom: 1rem;
-    text-shadow: 0 0 6px #fff, 0 0 6px #fff;
   }
   h1 {
     font-size: clamp(30px, 8vw, 46px);
@@ -93,30 +98,26 @@
     letter-spacing: -0.01em;
     line-height: 1.05;
     margin-bottom: 1rem;
-    text-shadow: 0 0 8px #fff, 0 0 8px #fff, 0 0 16px #fff;
   }
   .detalle {
     font-size: 14px;
     letter-spacing: 0.06em;
-    color: var(--verde);
+    color: var(--naranja);
     font-weight: 600;
     margin-bottom: 1.2rem;
-    text-shadow: 0 0 6px #fff, 0 0 6px #fff;
   }
   .detalle:empty { display: none; }
   .texto {
     font-weight: 300;
     max-width: 380px;
     margin: 0 auto 1rem;
-    text-shadow: 0 0 6px #fff, 0 0 8px #fff;
   }
   .extra {
     font-size: 13.5px;
     font-weight: 400;
-    color: #d9541f;
+    color: var(--naranja);
     max-width: 380px;
     margin: 0 auto 2.2rem;
-    text-shadow: 0 0 6px #fff, 0 0 8px #fff;
   }
   .extra[hidden] { display: none; }
 
@@ -130,11 +131,10 @@
     text-transform: uppercase;
     color: var(--tinta-suave);
     margin-bottom: 0.35rem;
-    text-shadow: 0 0 6px #fff;
   }
   .campo input {
     width: 100%;
-    background: #fff;
+    background: var(--campo);
     border: 1px solid var(--linea);
     color: var(--tinta);
     font: inherit;
@@ -142,16 +142,16 @@
     padding: 0.75rem 0.85rem;
   }
   .campo input:focus { outline: none; border-color: var(--tinta); }
-  .campo input.error { border-color: #d92b2b; }
+  .campo input.error { border-color: #ff6b5e; }
   .trampa { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
-  .estado { min-height: 1.4em; font-size: 13px; text-align: center; margin: 0.4rem 0; text-shadow: 0 0 6px #fff; }
-  .estado.ok { color: var(--verde); font-weight: 600; }
-  .estado.error { color: #c0392b; }
+  .estado { min-height: 1.4em; font-size: 13px; text-align: center; margin: 0.4rem 0; }
+  .estado.ok { color: #a9dcbc; font-weight: 600; }
+  .estado.error { color: #ff9d94; }
   button {
     display: block;
     width: 100%;
     background: var(--tinta);
-    color: #fff;
+    color: #111;
     border: 1px solid var(--tinta);
     font: inherit;
     font-size: 12px;
@@ -162,12 +162,11 @@
     cursor: pointer;
     transition: background 0.25s, color 0.25s;
   }
-  button:hover { background: #fff; color: var(--tinta); }
+  button:hover { background: var(--naranja); border-color: var(--naranja); }
   .nota {
     font-size: 11px;
     color: var(--tinta-suave);
     margin-top: 1.6rem;
-    text-shadow: 0 0 6px #fff;
   }
   .volver {
     display: inline-block;
@@ -177,7 +176,6 @@
     text-transform: uppercase;
     color: var(--tinta-suave);
     border-bottom: 1px solid var(--linea);
-    text-shadow: 0 0 6px #fff;
   }
   .volver:hover { color: var(--tinta); border-color: var(--tinta); }
 
@@ -192,24 +190,24 @@
   /* registro cerrado (evento.registro_cerrado en content.json): sin form, solo el aviso */
   .cerrado { display: none; }
   body.registro-cerrado #form-tokin, body.registro-cerrado .texto { display: none; }
-  body.registro-cerrado .cerrado { display: block; font-size: 17px; font-weight: 300; margin: 1rem auto 0; max-width: 360px; text-shadow: 0 0 8px #fff, 0 0 8px #fff; }
+  body.registro-cerrado .cerrado { display: block; font-size: 17px; font-weight: 300; margin: 1rem auto 0; max-width: 360px; }
   /* barra "futuras fechas": aparece sin fecha anunciada o con el registro cerrado */
   .futuras { display: none; margin: 2.2rem auto 0; max-width: 400px; }
   body.sin-fecha .futuras, body.registro-cerrado .futuras { display: block; }
   body.sin-fecha .futuras { margin-top: 1.4rem; }
-  .futuras h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 0.2rem; text-shadow: 0 0 6px #fff, 0 0 6px #fff; }
-  .futuras .nota-futuras { font-size: 13px; color: #d9541f; margin-bottom: 0.9rem; text-shadow: 0 0 6px #fff, 0 0 6px #fff; }
+  .futuras h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 0.2rem; }
+  .futuras .nota-futuras { font-size: 13px; color: var(--naranja); margin-bottom: 0.9rem; }
   .futuras .nota-futuras:empty { display: none; }
   .futuras .nota-futuras:empty + form { margin-top: 0.9rem; }
-  .futuras .barra { display: flex; border: 1px solid var(--tinta); background: #fff; }
+  .futuras .barra { display: flex; border: 1px solid var(--tinta); background: var(--campo); }
   .futuras .barra input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; padding: 0.8rem 0.85rem; color: var(--tinta); }
   .futuras .barra input:focus { outline: none; }
-  .futuras .barra.error { border-color: #d92b2b; }
+  .futuras .barra.error { border-color: #ff6b5e; }
   .futuras .barra button { width: auto; margin: 0; flex: none; padding: 0 1.2rem; }
-  .futuras .ok-futuras { display: none; font-size: 16px; font-weight: 300; text-shadow: 0 0 8px #fff, 0 0 8px #fff; }
+  .futuras .ok-futuras { display: none; font-size: 16px; font-weight: 300; }
   .futuras.listo form { display: none; }
   .futuras.listo .ok-futuras { display: block; }
-  body.enviado .gracias { display: block; font-size: 17px; font-weight: 300; margin: 1rem auto 0; max-width: 360px; text-shadow: 0 0 8px #fff, 0 0 8px #fff; }
+  body.enviado .gracias { display: block; font-size: 17px; font-weight: 300; margin: 1rem auto 0; max-width: 360px; }
 
   /* área táctil cómoda (~44px) sin mover nada: una zona invisible alrededor del link */
   .volver { position: relative; }
@@ -219,7 +217,7 @@
     /* en celular el logo se queda arriba, no flota encima del contenido al bajar */
     .home { position: absolute; left: 1.2rem; top: 1.2rem; }
     .home img { width: 120px; }
-    main { padding: 6.5rem 1.4rem 3rem; }
+    main { margin-top: 6rem; padding: 2.4rem 1.3rem; }
   }
 </style>
 <!-- sin JS no hay content.json que esperar: se muestra el modo sin fecha -->
@@ -227,7 +225,10 @@
 </head>
 <body class="cargando sin-fecha">
 
-<div id="fondo-capa" aria-hidden="true"><div id="collage"></div></div>
+<picture class="fondo" aria-hidden="true">
+  <source media="(orientation: portrait)" srcset="assets/fondo/noche-3-v.webp">
+  <img src="assets/fondo/noche-3.webp" alt="" fetchpriority="high">
+</picture>
 
 <a class="home" href="index.html" aria-label="Volver a saudaji.com"><img src="assets/logo.svg" alt="Saudaji"></a>
 
@@ -279,44 +280,6 @@
 </main>
 
 <script>
-/* ---------- canvas de fotos (igual que el sitio, más discreto) ---------- */
-(function () {
-  var VISIBLES = window.innerWidth < 700 ? 5 : 10;
-  var VIDA_MIN = 2800, VIDA_MAX = 6500, FADE = 3000, TAM_MIN = 42, TAM_MAX = 100;
-  var RESERVA = window.innerWidth < 700 ? 20 : 40;   // fotos distintas por visita: tope de datos (~14 KB c/u)
-  var cont = document.getElementById('collage');
-  if (!cont) return;
-  // sin fotos si la persona pidió menos movimiento o ahorro de datos
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (navigator.connection && navigator.connection.saveData) return;
-  var rnd = function (a, b) { return a + Math.random() * (b - a); };
-  var fotos = [];
-  function spawn() {
-    if (!fotos.length) return;
-    if (document.hidden) { setTimeout(spawn, 2000); return; }   // pestaña en segundo plano: espera
-    var img = document.createElement('img');
-    img.className = 'foto';
-    img.src = 'assets/fuji/' + fotos[Math.floor(Math.random() * fotos.length)];
-    img.alt = ''; img.decoding = 'async';
-    img.style.width = rnd(TAM_MIN, TAM_MAX).toFixed(0) + 'px';
-    img.style.left = rnd(1, 90).toFixed(2) + '%';
-    img.style.top = rnd(1, 90).toFixed(2) + '%';
-    img.style.transform = 'rotate(' + rnd(-7, 7).toFixed(1) + 'deg)';
-    cont.appendChild(img);
-    requestAnimationFrame(function () { requestAnimationFrame(function () { img.classList.add('vis'); }); });
-    setTimeout(function () {
-      img.classList.remove('vis');
-      setTimeout(function () { img.remove(); spawn(); }, FADE + 60);
-    }, rnd(VIDA_MIN, VIDA_MAX));
-  }
-  fetch('assets/fuji/manifest.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (l) {
-      fotos = l.slice().sort(function () { return Math.random() - 0.5; }).slice(0, RESERVA);
-      for (var i = 0; i < VISIBLES; i++) setTimeout(spawn, rnd(0, 2600));
-    })
-    .catch(function () {});
-})();
-
 /* ---------- datos del evento desde content.json ----------
    Sin evento.fecha la página se queda en modo "sin fecha" (el HTML tal cual).
    Con evento.fecha pasa a modo show: cartel, datos y pre-registro. */

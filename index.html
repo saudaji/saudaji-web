@@ -10,24 +10,40 @@
 <meta property="og:site_name" content="SAUDAJI">
 <meta property="og:title" content="SAUDAJI">
 <meta property="og:description" content="SAUDAJI — proyecto musical de Santiago Tejeda. Productor, compositor e ingeniero de audio en Ciudad de México.">
-<meta property="og:image" content="https://saudaji.com/assets/og.png">
+<meta property="og:image" content="https://saudaji.com/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://saudaji.com/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090d">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" as="image" type="image/webp" href="assets/fondo/noche-1.webp" media="(orientation: landscape)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="assets/fondo/noche-1-v.webp" media="(orientation: portrait)" fetchpriority="high">
 <style>
-  /* Tema blanco: el fondo es blanco siempre, con un collage de fotos (assets/fuji)
-     que aparece como destello. La única variante de fondo es el "modo espejo"
-     (cámara). Ver #fondo-capa / #collage y el script del collage al final. */
+  /* Tema nocturno: el fondo son tres fotos de flash (assets/fondo) a tamaño completo,
+     una arriba de la otra. La página se parte en tres tramos (.tramo) y cada uno trae
+     la suya: portada + bio, música + trabajo, presskit + contacto. El texto va en
+     paneles translúcidos encima. La única otra variante de fondo es el "modo espejo"
+     (cámara). Misma paleta y mismos paneles que presskit.html y los riders. */
   :root {
-    --verde: #3c795c;        /* acento de marca */
-    --tinta: #1a1a1a;        /* texto principal (oscuro sobre blanco) */
-    --tinta-suave: rgba(26, 26, 26, 0.62);  /* 0.62 = contraste 4.9:1 sobre blanco */
-    --linea: rgba(26, 26, 26, 0.18);
-    --bg: #ffffff;
+    color-scheme: dark;      /* campos, listas y barras de scroll del navegador, en oscuro */
+    --naranja: #ff6700;      /* logo de Saudaji: único acento */
+    --tinta: #f4efe6;        /* texto principal (claro sobre las fotos) */
+    --tinta-suave: rgba(244, 239, 230, 0.8);
+    --linea: rgba(244, 239, 230, 0.24);
+    --bg: #07090d;           /* negro azulado, el de las orillas de las fotos */
+    --panel: rgba(7, 9, 13, 0.74);   /* paneles de lectura sobre la foto */
+    --campo: rgba(7, 9, 13, 0.55);   /* campos y botones */
+    /* alto de cada foto: completa a lo ancho (1863/2576 = 72.3%), y nunca menos que la pantalla */
+    --alto-foto: max(100vh, 72.3vw);
+    --pantalla: 100vh;
+  }
+
+  /* lvh = alto máximo: en celular la foto no brinca cuando se esconde la barra del navegador */
+  @supports (height: 100lvh) {
+    :root { --alto-foto: max(100lvh, 72.3vw); --pantalla: 100lvh; }
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -43,39 +59,30 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  ::selection { background: var(--tinta); color: #fff; }
+  ::selection { background: var(--naranja); color: #111; }
 
   /* contenido siempre encima del video de cámara (z-index 0) */
   header, section, footer { position: relative; z-index: 1; }
 
   a { color: var(--tinta); text-decoration: none; }
 
-  /* ---------- header: logo grande centrado + nav debajo ---------- */
+  /* ---------- portada: logo arriba, la cara libre en medio, botón y menú abajo ---------- */
   header {
     min-height: 100vh;
     min-height: 100svh;   /* en celular: alto real, sin contar la barra del navegador */
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     text-align: center;
-    padding: 2rem;
+    padding: 3.2rem 2rem 2rem;
   }
 
-  h1 { margin: 0 0 1.5rem; }
-
-  /* quién es, en una línea, y el botón para escuchar */
-  .lema {
-    font-size: 14px;
-    font-weight: 300;
-    line-height: 1.6;
-    max-width: 310px;
-    margin: 0 auto 1.7rem;
-  }
-  header .boton { margin-bottom: 2.4rem; }
+  h1 { margin: 0; }
+  .entrada { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; }
 
   h1 .logo {
-    width: min(460px, 80vw);
+    width: min(460px, 80vw, 68vh);
     height: auto;
     display: block;
   }
@@ -95,24 +102,28 @@
     color: var(--tinta-suave);
     transition: color 0.3s;
   }
-  nav a:hover { color: var(--verde); }
+  nav a:hover { color: var(--naranja); }
 
   /* ---------- secciones ---------- */
   section {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 6rem 2rem;
+    width: calc(100% - 32px);
+    max-width: 760px;
+    margin: 0 auto 1.4rem;
+    padding: 4.5rem clamp(1.3rem, 6vw, 4rem);
     text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--linea);
+    border-radius: 4px;
+    scroll-margin-top: 1rem;
   }
 
-  section + section { border-top: 1px solid var(--linea); }
-
   h2 {
-    font-size: 11px;
-    font-weight: 400;
+    font-size: 15px;
+    font-weight: 600;
     letter-spacing: 0.4em;
+    margin-right: -0.4em;   /* compensa el espacio de la última letra para que quede centrado */
     text-transform: uppercase;
-    color: var(--tinta-suave);
+    color: var(--naranja);
     margin-bottom: 3rem;
   }
 
@@ -248,26 +259,47 @@
     text-transform: uppercase;
     border: 1px solid var(--tinta);
     padding: 1rem 2.5rem;
-    background: rgba(255, 255, 255, 0.88);
+    background: var(--campo);
     text-shadow: none;
-    transition: background 0.3s, color 0.3s;
+    transition: background 0.3s, color 0.3s, border-color 0.3s;
   }
 
-  .boton:hover { background: var(--tinta); color: #fff; }
+  .boton:hover { background: var(--naranja); border-color: var(--naranja); color: #111; }
 
   /* botón principal: relleno */
-  .boton.lleno { background: var(--tinta); color: #fff; }
-  .boton.lleno:hover { background: #fff; color: var(--tinta); }
+  .boton.lleno { background: var(--tinta); color: #111; }
+  .boton.lleno:hover { background: var(--naranja); }
 
-  /* ---------- capa de fondo aislada (color dinámico + cámara) ----------
+  /* ---------- las tres fotos, una arriba de la otra ----------
+     Cada .tramo trae su foto. La foto se recorre completa y, cuando llega a su orilla
+     de abajo, se queda quieta (sticky) mientras pasa el resto del tramo; luego entra
+     la siguiente empujándola. Así las tres cubren toda la página sin repetirse,
+     mida lo que mida el contenido. */
+  .tramo { position: relative; z-index: 1; display: flow-root; overflow: clip; }
+  .tramo > .foto {
+    display: block;
+    position: sticky;
+    top: calc(var(--pantalla) - var(--alto-foto));
+    height: var(--alto-foto);
+    margin-bottom: calc(-1 * var(--alto-foto));
+    z-index: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* aire al principio de los tramos 2 y 3: la foto se ve sola antes de que entre el texto.
+     (va como margen del panel y no como padding del tramo: con padding la foto empezaría abajo) */
+  .tramo.aire > section:first-of-type { margin-top: calc(var(--alto-foto) * 0.86); }
+
+  /* ---------- capa de la cámara (modo espejo), detrás de todo ----------
      isolation: isolate crea un stacking context propio: el mix-blend-mode del
-     video se mezcla SOLO contra el color de esta capa, nunca contra el contenido. */
+     video se mezcla SOLO contra esta capa, nunca contra el contenido. */
   #fondo-capa {
     position: fixed;
     inset: 0;
     z-index: 0;
     isolation: isolate;
-    background: #fff;
+    background: var(--bg);
     pointer-events: none;
   }
 
@@ -282,74 +314,31 @@
        nombradas al inicio del script de cámara — edítalas ahí, no aquí */
   }
 
-  /* ---------- con la cámara encendida: TODO el texto en blanco ----------
-     sobre el video el texto oscuro no se ve, así que invertimos la paleta
-     y le ponemos sombra para que se lea sobre cualquier imagen. */
+  /* ---------- con la cámara encendida ----------
+     lo que se ve atrás puede ser cualquier cosa (hasta una pared blanca), así que
+     el texto suave se aclara y todo lleva sombra. */
   html.cam-activa {
     --tinta: #ffffff;
-    --tinta-suave: rgba(255, 255, 255, 0.8);
+    --tinta-suave: rgba(255, 255, 255, 0.85);
     --linea: rgba(255, 255, 255, 0.45);
   }
-  html.cam-activa body { color: #fff; }
   html.cam-activa h1, html.cam-activa h2, html.cam-activa h3,
   html.cam-activa p, html.cam-activa li, html.cam-activa a,
   html.cam-activa span, html.cam-activa label {
     text-shadow: 0 1px 7px rgba(0, 0, 0, 0.75);
   }
-  /* botones flotantes: fondo oscuro para que contrasten sobre el video */
-  html.cam-activa #cam-toggle,
-  html.cam-activa .portal {
-    background: rgba(0, 0, 0, 0.5);
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.6);
-  }
-  html.cam-activa .boton, html.cam-activa #form-contacto .boton { background: rgba(0, 0, 0, 0.35); }
-  html.cam-activa .boton.lleno { background: #fff; color: #111; text-shadow: none; }
-  html.cam-activa .boton:hover, html.cam-activa #form-contacto .boton:hover { background: #fff; color: #111; text-shadow: none; }
-  /* avisos del formulario: tonos claros, para que se lean sobre el video */
-  html.cam-activa .fc-estado.ok { color: #b9e4c9; }
-  html.cam-activa .fc-estado.error { color: #ffb3b3; }
-  html.cam-activa .campo input,
-  html.cam-activa .fc-campo input,
-  html.cam-activa .fc-campo select { background: rgba(0, 0, 0, 0.35); color: #fff; }
+  html.cam-activa a.boton { text-shadow: none; }
+  /* al prender el modo espejo, las fotos se desvanecen para ver la cámara */
+  html.cam-activa .foto { opacity: 0; }
 
-  /* ---------- collage de fotos (assets/fuji) ----------
-     Miniaturas dispersas que cubren la pantalla y aparecen como un destello.
-     Se generan desde JS leyendo assets/fuji/manifest.json. */
-  #collage {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    transition: opacity 0.6s ease;
-  }
-  #collage .foto {
-    position: absolute;
-    object-fit: cover;
-    box-shadow: 0 2px 9px rgba(0, 0, 0, 0.12);
-    opacity: 0;
-    will-change: opacity;
-    transition: opacity 3s ease;        /* fade-out lento al desaparecer */
-  }
-  #collage .foto.vis { opacity: 1; transition: opacity 1s ease; }  /* aparecer más rápido */
-  /* al prender el modo espejo, el collage se desvanece para ver la cámara */
-  #fondo-capa.cam-on #collage { opacity: 0; }
-
-  /* sin velo: las secciones son transparentes, el texto va directo sobre el blanco;
-     las fotos chicas parpadean detrás. Para que no estorben la lectura, el texto
-     lleva un halo blanco (igual que en concierto.html) y los campos y botones
-     tienen fondo propio. */
-  section, header, footer {
-    background: transparent;
-    text-shadow: 0 0 3px #fff, 0 0 5px #fff, 0 0 5px #fff, 0 0 9px #fff, 0 0 9px #fff, 0 0 16px #fff;
-  }
-  html.cam-activa section, html.cam-activa header, html.cam-activa footer { text-shadow: 0 1px 7px rgba(0, 0, 0, 0.75); }
+  header, section, footer { text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 1px 10px rgba(0, 0, 0, 0.8); }
 
   #cam-toggle {
     position: fixed;
     top: 1.2rem;
     right: 1.2rem;
     z-index: 10;
-    background: rgba(255, 255, 255, 0.8);
+    background: var(--campo);
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
     border: 1px solid var(--linea);
@@ -381,7 +370,7 @@
     position: fixed;
     inset: 0;
     z-index: 20;
-    background: #fff;
+    background: var(--bg);
     overflow-y: auto;
     padding: 2rem 1rem;
   }
@@ -434,7 +423,7 @@
   .hub-grid button:hover {
     border-color: var(--tinta);
     transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
   }
   .j-nombre {
     font-size: 15px;
@@ -465,7 +454,7 @@
     padding-top: 0.5rem;
     width: 100%;
   }
-  .j-stat b { color: #d9541f; font-weight: 700; }
+  .j-stat b { color: var(--naranja); font-weight: 700; }
 
   #juego-container { margin: 0 auto; }
   #juego-container canvas { display: block; margin: 0 auto; border: 1px solid var(--linea); touch-action: none; max-width: 100%; }
@@ -556,7 +545,7 @@
   .bt-grid .bt-celda { min-width: 16px; min-height: 16px; }
   .roll .bt-nombre { font-size: 8px; }
   .roll .bt-celda { aspect-ratio: auto; height: 14px; }
-  .roll-celda.sombra { background: rgba(0,0,0,0.15); }
+  .roll-celda.sombra { background: rgba(255,255,255,0.12); }
   .roll-celda.on { background: #ffd76a; }
   .roll-negra { opacity: 0.6; }
   .m01-mixfila { justify-content: center; border-bottom: 1px solid var(--linea); padding-bottom: 0.5rem; }
@@ -592,7 +581,7 @@
     align-items: center;
     justify-content: center;
     color: var(--tinta);
-    background: rgba(255, 255, 255, 0.8);
+    background: var(--campo);
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
     border: 1px solid var(--linea);
@@ -611,7 +600,7 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,0.14) 2px 3px);
+    background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(255,255,255,0.1) 2px 3px);
     pointer-events: none;
   }
   .portal:hover { animation: portal-glitch 0.35s steps(2) infinite; }
@@ -646,27 +635,27 @@
   .fc-campo input[type=text], .fc-campo input[type=tel], .fc-campo input[type=email],
   .fc-campo input[type=number], .fc-campo select {
     width: 100%;
-    background: #fff;
+    background: var(--campo);
     border: 1px solid var(--linea);
     color: var(--tinta);
     font: inherit;
     font-size: 16px;   /* 16px mínimo: con menos, Safari en iPhone hace zoom al tocar el campo */
     padding: 0.7rem 0.8rem;
   }
-  .fc-campo select option { color: #222; }
+  select option { background: #fff; color: #222; }   /* la lista desplegada (también la de los juegos) */
   .fc-campo input:focus, .fc-campo select:focus { outline: none; border-color: var(--tinta); }
-  .fc-campo input.fc-error { border-color: #d92b2b; }
+  .fc-campo input.fc-error { border-color: #ff6b5e; }
   .fc-rolas { display: flex; gap: 1rem; align-items: center; }
   .fc-rolas input[type=number] { width: 90px; }
   .fc-album { display: flex; gap: 0.4rem; align-items: center; font-size: 13px; cursor: pointer; }
   .fc-album input { accent-color: var(--tinta); width: 16px; height: 16px; }
   .fc-trampa { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
   .fc-estado { min-height: 1.4em; font-size: 13px; text-align: center; }
-  .fc-estado.ok { color: var(--verde); font-weight: 600; }
-  .fc-estado.error { color: #c0392b; }
+  .fc-estado.ok { color: #a9dcbc; font-weight: 600; }
+  .fc-estado.error { color: #ff9d94; }
   .fc-estado a { border-bottom: 1px solid currentColor; }
-  #form-contacto .boton { display: block; margin: 0.5rem auto 0; background: rgba(255, 255, 255, 0.88); color: var(--tinta); cursor: pointer; font-family: inherit; }
-  #form-contacto .boton:hover { background: var(--tinta); color: #fff; }
+  #form-contacto .boton { display: block; margin: 0.5rem auto 0; color: var(--tinta); cursor: pointer; font-family: inherit; }
+  #form-contacto .boton:hover { color: #111; }
 
   footer {
     text-align: center;
@@ -681,6 +670,34 @@
      solo se fija a la pantalla mientras la cámara está prendida, para poder apagarla */
   @media (max-width: 600px) {
     #cam-toggle:not(.on) { position: absolute; }
+    header { padding: 4.4rem 1rem 1.2rem; }
+    h1 .logo { width: min(76vw, 68vh); }
+  }
+  /* la luna se va arriba a la izquierda: abajo tapaba el menú de la portada */
+  @media (max-width: 999px) {
+    .portal { position: absolute; top: 1.2rem; left: 1.2rem; bottom: auto; right: auto; width: 38px; height: 38px; font-size: 16px; }
+  }
+
+  /* pantallas anchas o celular acostado: botón y menú en un solo renglón para no tapar
+     la cara, sobre un panel porque cruzan los marcos blancos de la ventana */
+  @media (min-width: 1000px), (orientation: landscape) and (max-height: 500px) {
+    header { padding-bottom: 1.4rem; }
+    .entrada {
+      flex-direction: row;
+      gap: 1.6rem;
+      padding: 0.5rem 1.6rem 0.5rem 0.5rem;
+      background: var(--panel);
+      border: 1px solid var(--linea);
+      border-radius: 4px;
+    }
+  }
+  @media (max-width: 999px) and (orientation: landscape) and (max-height: 500px) {
+    header { padding: 1.2rem 1rem 0.8rem; }
+    h1 .logo { width: 46vh; }
+    .entrada { gap: 0.6rem; padding: 0.35rem 0.8rem 0.35rem 0.35rem; }
+    .entrada .boton { padding: 0.6rem 1.2rem; letter-spacing: 0.2em; }
+    nav { gap: 0; margin: 0; flex-wrap: nowrap; }
+    nav a { padding: 0.7rem 0.4rem; font-size: 11px; letter-spacing: 0.12em; }
   }
 
   @media (max-width: 480px) {
@@ -692,24 +709,32 @@
 </head>
 <body>
 
-<!-- capa de fondo: blanco siempre + canvas de fotos + video de cámara en modo espejo -->
-<div id="fondo-capa" aria-hidden="true"><div id="collage"></div></div>
+<!-- capa del modo espejo: vacía hasta que se prende la cámara -->
+<div id="fondo-capa" aria-hidden="true"></div>
+
+<!-- TRAMO 1: foto 1 · portada + bio -->
+<div class="tramo">
+<picture class="foto" aria-hidden="true">
+  <source media="(orientation: portrait)" srcset="assets/fondo/noche-1-v.webp">
+  <img src="assets/fondo/noche-1.webp" alt="" width="2200" height="1591" fetchpriority="high">
+</picture>
 
 <header>
   <h1>
     <img class="logo" src="assets/logo.svg" alt="Saudaji">
   </h1>
-  <p class="lema">Proyecto solista de Santiago Tejeda. Neofolk y pop alternativo desde Ciudad de México.</p>
-  <a class="boton lleno" href="escucha.html">Escuchar</a>
-  <nav>
-    <a href="#bio">Bio</a>
-    <a href="#musica">Música</a>
-    <a href="concierto.html">Fechas</a>
-    <a href="#trabajo">Trabajo</a>
-    <a href="#presskit">Presskit</a>
-    <a href="#contacto">Contacto</a>
-    <a href="#juegos" id="nav-juegos">Juegos</a>
-  </nav>
+  <div class="entrada">
+    <a class="boton lleno" href="escucha.html">Escuchar</a>
+    <nav>
+      <a href="#bio">Bio</a>
+      <a href="#musica">Música</a>
+      <a href="concierto.html">Fechas</a>
+      <a href="#trabajo">Trabajo</a>
+      <a href="#presskit">Presskit</a>
+      <a href="#contacto">Contacto</a>
+      <a href="#juegos" id="nav-juegos">Juegos</a>
+    </nav>
+  </div>
 </header>
 
 <section id="bio">
@@ -727,6 +752,15 @@
     <li>Presencia en Ibero 90.9 · presentaciones en México y Los Ángeles.</li>
   </ul>
 </section>
+
+</div>
+
+<!-- TRAMO 2: foto 2 · música + trabajo -->
+<div class="tramo aire">
+<picture class="foto" aria-hidden="true">
+  <source media="(orientation: portrait)" srcset="assets/fondo/noche-2-v.webp">
+  <img src="assets/fondo/noche-2.webp" alt="" width="2200" height="1591" decoding="async">
+</picture>
 
 <section id="musica">
   <h2>Música</h2>
@@ -849,6 +883,15 @@
   </div>
 </section>
 
+</div>
+
+<!-- TRAMO 3: foto 3 · presskit + contacto -->
+<div class="tramo aire">
+<picture class="foto" aria-hidden="true">
+  <source media="(orientation: portrait)" srcset="assets/fondo/noche-3-v.webp">
+  <img src="assets/fondo/noche-3.webp" alt="" width="2200" height="1591" decoding="async">
+</picture>
+
 <section id="presskit">
   <h2>Presskit</h2>
   <p class="cta-texto">Bio, highlights y contacto de prensa en un solo archivo.</p>
@@ -910,6 +953,7 @@
 </section>
 
 <footer>© 2026 Saudaji</footer>
+</div>
 
 <button id="cam-toggle" aria-pressed="false">Modo espejo</button>
 
@@ -958,9 +1002,9 @@
    El stream nunca sale del cliente: no se graba, no se sube, no se persiste. */
 (function () {
   /* ===== valores ajustables — edita aquí, no en la lógica ===== */
-  var CAMERA_OPACITY = 0.75;   // 0 = invisible, 1 = cámara cruda. Alto para verse como espejo sobre blanco.
+  var CAMERA_OPACITY = 0.75;   // 0 = invisible, 1 = cámara cruda. El resto es el fondo oscuro, que ayuda a leer.
   var CAMERA_FILTER = 'grayscale(0.25) contrast(1.05)'; // tratamiento visual del video
-  var CAMERA_BLEND = 'normal'; // 'normal' se ve directo; 'multiply' lo integra al blanco
+  var CAMERA_BLEND = 'normal'; // 'normal' se ve directo; 'screen' lo aclara sobre el fondo oscuro
   var CAMERA_FACING = 'environment'; // 'environment' = cámara TRASERA; 'user' sería la frontal
   var CAMERA_RES = { width: { ideal: 1280 }, height: { ideal: 720 } }; // bajarla ahorra batería
   /* ============================================================ */
@@ -977,8 +1021,7 @@
   function apagar() {
     if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
     if (video) { video.remove(); video = null; }
-    capa.classList.remove('cam-on');   // vuelve a mostrar el collage
-    document.documentElement.classList.remove('cam-activa'); // texto vuelve a oscuro
+    document.documentElement.classList.remove('cam-activa'); // vuelven las fotos
     btn.classList.remove('on');
     btn.setAttribute('aria-pressed', 'false');
     btn.textContent = 'Modo espejo';
@@ -1005,8 +1048,7 @@
       video.style.mixBlendMode = CAMERA_BLEND;
       video.srcObject = s;
       capa.append(video);
-      capa.classList.add('cam-on');   // desvanece el collage para ver la cámara
-      document.documentElement.classList.add('cam-activa'); // texto en blanco
+      document.documentElement.classList.add('cam-activa'); // desvanece las fotos y aclara el texto
       btn.classList.add('on');
       btn.setAttribute('aria-pressed', 'true');
       btn.textContent = 'Cámara activa — apagar';
@@ -1018,64 +1060,6 @@
     });
   });
   window.addEventListener('pagehide', apagar);
-})();
-
-/* ---------- canvas de fotos (fondo blanco) ----------
-   Lee assets/fuji/manifest.json y mantiene POCAS fotos a la vez que aparecen y
-   desaparecen constantemente en posiciones al azar, dejando mucho espacio blanco.
-   Nunca es un collage fijo: es un canvas vivo que se recompone solo. */
-(function () {
-  /* ===== valores ajustables ===== */
-  var VISIBLES = window.innerWidth < 700 ? 6 : 16; // cuántas fotos a la vez (pocas = mucho blanco)
-  var VIDA_MIN = 2600, VIDA_MAX = 6500;            // ms que dura visible cada foto
-  var FADE = 3000;                                 // ms del fade-out (coincide con el CSS)
-  var TAM_MIN = 42, TAM_MAX = 104;                 // px de ancho (fotos chicas)
-  var RESERVA = window.innerWidth < 700 ? 24 : 48; // fotos distintas por visita: tope de datos (~14 KB c/u)
-  /* ============================== */
-
-  var cont = document.getElementById('collage');
-  if (!cont) return;
-  // sin fotos si la persona pidió menos movimiento o ahorro de datos
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (navigator.connection && navigator.connection.saveData) return;
-  var rnd = function (a, b) { return a + Math.random() * (b - a); };
-  var fotos = [];
-
-  function spawn() {
-    if (!fotos.length) return;
-    if (document.hidden) { setTimeout(spawn, 2000); return; }   // pestaña en segundo plano: espera
-    var nombre = fotos[Math.floor(Math.random() * fotos.length)];
-    var img = document.createElement('img');
-    img.className = 'foto';
-    img.src = 'assets/fuji/' + nombre;
-    img.alt = '';
-    img.decoding = 'async';
-    img.style.width = rnd(TAM_MIN, TAM_MAX).toFixed(0) + 'px';
-    img.style.left = rnd(1, 90).toFixed(2) + '%';
-    img.style.top = rnd(1, 88).toFixed(2) + '%';
-    img.style.transform = 'rotate(' + rnd(-7, 7).toFixed(1) + 'deg)';
-    cont.appendChild(img);
-    // dos rAF para asegurar la transición de opacidad al aparecer
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { img.classList.add('vis'); });
-    });
-    setTimeout(function () {
-      img.classList.remove('vis');                 // se desvanece
-      setTimeout(function () { img.remove(); spawn(); }, FADE + 60); // y se reemplaza por otra
-    }, rnd(VIDA_MIN, VIDA_MAX));
-  }
-
-  fetch('assets/fuji/manifest.json').then(function (r) {
-    if (!r.ok) throw 0;
-    return r.json();
-  }).then(function (list) {
-    // cada visita usa RESERVA fotos al azar de todas las que hay: se ven distintas
-    // cada vez, pero una visita larga no se acaba los datos del celular
-    fotos = list.slice().sort(function () { return Math.random() - 0.5; }).slice(0, RESERVA);
-    for (var i = 0; i < VISIBLES; i++) setTimeout(spawn, rnd(0, 2600)); // arranque escalonado
-  }).catch(function () {
-    console.info('[collage] no se cargó assets/fuji/manifest.json — fondo blanco');
-  });
 })();
 
 /* ---------- FASE 3: hub de juegos (carga perezosa) ---------- */
